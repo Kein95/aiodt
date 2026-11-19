@@ -1,0 +1,102 @@
+[project]
+name = "aic-challenge-2026"
+version = "0.1.0"
+description = "AI Challenge HCMC 2026 - Vietnamese Multimodal Video Retrieval"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [
+    { name = "team_kien" },
+]
+dependencies = [
+    # Web framework
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "python-multipart>=0.0.12",
+    # Storage clients
+    "pymilvus>=2.4.10",
+    "motor>=3.6",
+    "beanie>=1.27",
+    "elasticsearch[async]>=8.15,<9",  # server is ES 8.7 — a 9.x client sends compatible-with=9 → 400
+    "aioboto3>=13.2",
+    # ML / embeddings (CPU baseline - GPU optional)
+    "sentence-transformers>=3.3",
+    "torch>=2.5",
+    "open-clip-torch>=2.30",
+    "transformers>=4.46",
+    "huggingface-hub>=0.26",
+    # Eval datasets
+    "datasets>=3.1",
+    # LLM clients
+    "openai>=1.55",
+    "zhipuai>=2.1",
+    # Orchestration
+    "prefect>=3.1",
+    # Frontend
+    "streamlit>=1.40",
+    # Utilities
+    "structlog>=24.4",
+    "httpx>=0.28",
+    "tenacity>=9.0",
+    "python-dotenv>=1.0",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "pyarrow>=18.0",
+    "tqdm>=4.67",
+    # Image / video processing (Phase 1 + DAKE + ffprobe fallback)
+    "pillow>=11.0",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "opencv-python-headless>=4.10",
+    "imageio>=2.36",
+    "imageio-ffmpeg>=0.5",
+    "ffmpeg-python>=0.2",
+    # CSV / Excel for queries + ground truth
+    "openpyxl>=3.1",
+    # Phase 1 runtime deps (extract pipeline + LLM workers)
+    "prefect>=3.0",                  # orchestration
+    "huggingface_hub>=0.26",         # HF dataset streaming
+    "open_clip_torch>=2.30",         # PE-Core-bigG-14-448 via OpenCLIP
+    "paddlepaddle>=2.6",             # PaddleOCR backend (CPU pin)
+    "paddleocr>=2.7",                # VN OCR
+    "ultralytics>=8.3",              # YOLOv12 (K-series Mode B only)
+    "openai>=1.50",                  # GLM (z.ai) + DeepSeek — OpenAI-compatible API
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "testcontainers>=4.8",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "integration: marks tests requiring real BTC data (skip without AIC_DATA_DIR)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
